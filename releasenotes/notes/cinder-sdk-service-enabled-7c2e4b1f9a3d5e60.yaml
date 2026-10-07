@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Polling of Cinder resources (volumes, snapshots, backups, pools and
+    services) failed with ``ServiceDisabledException: Service
+    'block-storage' is disabled because its configuration could not be
+    loaded``. Cinder resources are polled again.
