@@ -1,0 +1,15 @@
+---
+fixes:
+  - |
+    Fixed instance resources being brought back to life in Gnocchi 4.7 and
+    later. The issue is caused by the change in Gnocchi 4.7 which clears
+    ``ended_at`` when it receives a new measure about the resource. Now
+    Ceilometer uses the ``compute.instance.delete.end`` notification,
+    instead of ``compute.instance.delete.start``, to end an instance
+    resource in Gnocchi, so that no additional measures are produced after
+    the instance resource is marked as ended.
+upgrade:
+  - |
+    Deployments that ship their own ``gnocchi_resources.yaml`` should change
+    the ``event_delete`` of the ``instance`` resource type to
+    ``compute.instance.delete.end`` as well.

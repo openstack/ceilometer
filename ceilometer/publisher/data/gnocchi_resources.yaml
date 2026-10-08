@@ -110,7 +110,7 @@ resources:
       flavor_id: resource_metadata.(instance_flavor_id|(flavor.id)|flavor_id)
       flavor_name: resource_metadata.(instance_type|(flavor.name)|flavor_name)
       server_group: resource_metadata.user_metadata.server_group
-    event_delete: compute.instance.delete.start
+    event_delete: compute.instance.delete.end
     event_create: compute.instance.create.end
     event_attributes:
       id: instance_id
