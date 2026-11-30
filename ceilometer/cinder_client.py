@@ -35,10 +35,9 @@ class Client:
         self._conn = connection.Connection(
             block_storage_api_version='3.64',
             session=keystone_client.get_session(conf),
-            oslo_conf=conf,
             region_name=creds.region_name,
             block_storage_interface=creds.interface,
-            service_types={conf.service_types.cinder}
+            block_storage_service_type=conf.service_types.cinder
         )
 
     def list_volumes(self, search_opts=None):
