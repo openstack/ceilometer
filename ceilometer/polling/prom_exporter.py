@@ -90,8 +90,12 @@ def _gen_labels(sample):
     else:
         ctype = cNameShards[0]
 
-    labels['keys'].append(plugin)
-    labels['values'].append(pluginVal)
+    # GPU meters get their gpu and vgpu labels from the resource metadata
+    # further down, otherwise they would end up holding the resource id or
+    # things like gpu="used" for gpu.memory.used.
+    if plugin not in ('gpu', 'vgpu'):
+        labels['keys'].append(plugin)
+        labels['values'].append(pluginVal)
 
     labels['keys'].append("publisher")
     labels['values'].append("ceilometer")
@@ -139,10 +143,11 @@ def _gen_labels(sample):
             labels['keys'].append("resource_name")
             labels['values'].append(resource_metadata['name'])
 
-        for gpu_label in ('gpu_id', 'vgpu_id', 'mdev_id', 'gpu_name'):
-            if resource_metadata.get(gpu_label):
-                labels['keys'].append(gpu_label)
-                labels['values'].append(resource_metadata[gpu_label])
+        for key, label in (('gpu_id', 'gpu'), ('vgpu_id', 'vgpu'),
+                           ('mdev_id', 'mdev'), ('gpu_name', 'gpu_name')):
+            if resource_metadata.get(key):
+                labels['keys'].append(label)
+                labels['values'].append(resource_metadata[key])
 
         # NOTE(jwysogla): The prometheus_client library doesn't support
         # variable count of labels for the same metric. That's why the

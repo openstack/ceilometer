@@ -661,6 +661,56 @@ class TestPromExporter(base.BaseTestCase):
         self.assertEqual('default', labels['values'][6])
         self.assertEqual('Default', labels['values'][7])
 
+    def test_gen_labels_gpu(self):
+        gpu_sample = {
+            'counter_name': 'gpu.memory.used',
+            'counter_unit': 'MiB',
+            'counter_volume': 1024,
+            'user_id': None,
+            'project_id': None,
+            'resource_id': 'GPU-12345678-1234-1234-1234-123456789abc',
+            'resource_metadata': {
+                'gpu_id': 'GPU-12345678-1234-1234-1234-123456789abc',
+                'gpu_name': 'NVIDIA A100',
+                'host': 'compute-0',
+            },
+        }
+        labels = prom_exporter._gen_labels(gpu_sample)
+        self.assertEqual(['publisher', 'type', 'counter', 'unit',
+                          'resource', 'vm_instance', 'gpu', 'gpu_name',
+                          'server_group'], labels['keys'])
+        found = dict(zip(labels['keys'], labels['values']))
+        self.assertEqual('GPU-12345678-1234-1234-1234-123456789abc',
+                         found['gpu'])
+
+    def test_gen_labels_vgpu(self):
+        vgpu_sample = {
+            'counter_name': 'vgpu.utilization',
+            'counter_unit': '%',
+            'counter_volume': 75,
+            'user_id': '6e7d71415cd5401cbe103829c9c5dec2',
+            'project_id': 'd965489b7f894cbda89cd2e25bfd85a0',
+            'resource_id': 'e536fff6-b20d-4aa5-ac2f-d15ac8b3af63-'
+                           'c3d4e5f6-a7b8-9012-cdef-123456789012',
+            'resource_metadata': {
+                'host': 'e0d297f5df3b62ec73c8d42b',
+                'mdev_id': 'c3d4e5f6-a7b8-9012-cdef-123456789012',
+                'gpu_id': 'GPU-12345678-1234-1234-1234-123456789abc',
+                'vgpu_id': 'vgpu-11111111-1111-1111-1111-111111111111',
+            },
+        }
+        labels = prom_exporter._gen_labels(vgpu_sample)
+        self.assertEqual(['publisher', 'type', 'counter', 'project',
+                          'user', 'unit', 'resource', 'vm_instance', 'gpu',
+                          'vgpu', 'mdev', 'server_group'], labels['keys'])
+        found = dict(zip(labels['keys'], labels['values']))
+        self.assertEqual('GPU-12345678-1234-1234-1234-123456789abc',
+                         found['gpu'])
+        self.assertEqual('vgpu-11111111-1111-1111-1111-111111111111',
+                         found['vgpu'])
+        self.assertEqual('c3d4e5f6-a7b8-9012-cdef-123456789012',
+                         found['mdev'])
+
     @mock.patch.object(prom_exporter.CEILOMETER_REGISTRY, 'unregister')
     def test_purge_stale_metrics_existing_metric(self, mock_unregister):
         mock_metric = mock.MagicMock()
