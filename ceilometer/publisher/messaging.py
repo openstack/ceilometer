@@ -23,7 +23,6 @@ import threading
 from oslo_config import cfg
 from oslo_log import log
 import oslo_messaging
-from oslo_utils import excutils
 from urllib import parse as urlparse
 
 from ceilometer import messaging
@@ -59,10 +58,6 @@ class DeliveryFailure(Exception):
     def __init__(self, message=None, cause=None):
         super().__init__(message)
         self.cause = cause
-
-
-def raise_delivery_failure(exc):
-    excutils.raise_with_cause(DeliveryFailure, str(exc), cause=exc)
 
 
 class MessagingPublisher(publisher.ConfigPublisherBase, metaclass=abc.ABCMeta):
@@ -249,7 +244,7 @@ class NotifierPublisher(MessagingPublisher):
             self.notifier.sample({}, event_type=event_type,
                                  payload=data)
         except oslo_messaging.MessageDeliveryFailure as e:
-            raise_delivery_failure(e)
+            raise DeliveryFailure(str(e)) from e
 
 
 class SampleNotifierPublisher(NotifierPublisher):
